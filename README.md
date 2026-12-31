@@ -106,16 +106,6 @@ pip install -r requirements.txt
 
 The first run downloads the Hugging Face models and may take several minutes. The ngrok URL is temporary and is available only while the Colab runtime and app process are running. Do not commit API tokens or other credentials to the repository.
 
-## Implementation notes and limitations
-
-- The initial index is built from PDF files in Google Drive. The Streamlit interface also supports uploading PDF, DOCX, and TXT files after launch.
-- DOCX extraction currently reads paragraph text; content inside Word tables is not extracted.
-- OCR is not implemented, so scanned or image-only PDF pages may not produce searchable text.
-- Retrieval uses a fixed FAISS L2 distance threshold and a keyword-overlap filter. These are heuristic filters, not calibrated confidence scores, and should be evaluated on a representative question set.
-- Question history is stored in Streamlit session state and is not persistent.
-- The notebook generates `app.py` at runtime; the app source is not currently maintained as a separate repository file.
-- The Colab workflow has not been verified as a standalone local deployment. A fresh end-to-end run in Colab should be completed before describing the project as production-ready.
-
 ## License
 
 No license file is currently included in this repository.
