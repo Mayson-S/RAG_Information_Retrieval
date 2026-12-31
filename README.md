@@ -98,6 +98,9 @@ The documented execution path is Google Colab.
 6. Provide an ngrok authentication token when prompted, or store it in Colab Secrets as `NGROK_AUTHTOKEN`.
 7. Run the Streamlit launch cell and open the generated public URL.
 
+For detailed instructions on launching and using the application,
+see the [User Manual](USER_MANUAL.md).
+
 Install the listed dependencies with:
 
 ```bash
