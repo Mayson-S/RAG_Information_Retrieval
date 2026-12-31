@@ -1,123 +1,121 @@
-# RAG Question-Answering System
+# RAG-Based Question Answering System
 
-A Retrieval-Augmented Generation (RAG) web application for an Information Retrieval course. Users can upload PDF, Word (`.docx`), and TXT files, ask questions about their contents, and receive concise answers accompanied by source excerpts.
+**An end-to-end Retrieval-Augmented Generation (RAG) application** developed for an Information Retrieval course. The system lets users upload documents, ask natural-language questions, and receive generated answers grounded in retrieved document passages.
 
-The supplied notebook builds the document index in Google Colab and launches a Streamlit interface. The application uses local Hugging Face models and FAISS; it does not require a paid LLM API.
+It combines semantic search, vector similarity retrieval, and a lightweight language model in an interactive Streamlit interface. The current workflow runs in **Google Colab** and uses Hugging Face models and FAISS locally within the runtime, without requiring a paid LLM API.
 
-## Interface Preview
+## Project at a glance
 
-### 1. Home page and document upload
-![RAG QA System home page and upload panel](screenshots/01-home-and-upload.png)
+- **Problem:** Finding relevant information and answering questions across user-provided documents.
+- **Approach:** Convert document chunks and user questions into embeddings, retrieve relevant passages with FAISS, and provide the retrieved context to a language model for answer generation.
+- **User interface:** Streamlit web application.
+- **Execution environment:** Google Colab, with the app exposed through an ngrok tunnel.
 
-### 2. Generated answer
-![RAG QA System answer view](screenshots/02-answer-view.png)
+## Demo screenshots
 
-### 3. Retrieved sources
-![RAG QA System sources view](screenshots/03-sources-view.png)
+| Document upload | Generated answer |
+|---|---|
+| ![Home page and document upload](screenshots/01-home-and-upload.png) | ![Generated answer](screenshots/02-answer-view.png) |
 
-### 4. Question history
-![RAG QA System question history](screenshots/04-question-history.png)
+| Retrieved sources | Question history |
+|---|---|
+| ![Retrieved sources](screenshots/03-sources-view.png) | ![Question history](screenshots/04-question-history.png) |
 
-## Features
+## Key capabilities
 
-- Upload multiple PDF, DOCX, and TXT files through the Streamlit sidebar.
-- Extract text and split it into overlapping chunks.
-- Generate normalized sentence embeddings with `sentence-transformers/all-MiniLM-L6-v2`.
-- Store and retrieve document chunks with FAISS.
-- Generate answers with `TinyLlama/TinyLlama-1.1B-Chat-v1.0`.
-- Display the source document, similarity score, relevance label, and retrieved text.
-- Keep a session-level question and answer history.
-- Offer example questions for common Information Retrieval concepts.
+- Upload multiple PDF, DOCX, and TXT files through the Streamlit interface.
+- Extract and normalize document text, then split it into overlapping chunks.
+- Generate sentence embeddings using `sentence-transformers/all-MiniLM-L6-v2`.
+- Index and retrieve document chunks using FAISS with L2 distance.
+- Generate context-based answers using `TinyLlama/TinyLlama-1.1B-Chat-v1.0`.
+- Display retrieved passages, source names, distance scores, and relevance labels alongside answers.
+- Maintain question-and-answer history during the active Streamlit session.
+- Avoid adding the same uploaded file more than once to the current vector store by checking its SHA-256 hash.
 
-## Architecture
+## System workflow
 
 ```text
-Source PDFs (Google Drive) ──> PDF loading and text normalization
-                                      │
-                                      v
-                              Text chunking
-                           (500 chars, 100 overlap)
-                                      │
-                                      v
-                         Sentence Transformers embeddings
-                                      │
-                                      v
-                                  FAISS
-                                      │
-                                      v
-User question ──> Similarity retrieval ──> Context + question prompt
-                                      │
-                                      v
-                           TinyLlama text generation
-                                      │
-                                      v
-                   Answer + sources + question history
-                                      │
-                                      v
-                               Streamlit UI
+PDF files in Google Drive
+          |
+          v
+  Document loading and
+    text normalization
+          |
+          v
+    Text chunking
+  (500 characters,
+   100 overlap)
+          |
+          v
+  Sentence embeddings
+          |
+          v
+      FAISS index
+          |
+          |                         User question
+          |                               |
+          |                               v
+          |                       Question embedding
+          |                               |
+          +----------> Similarity retrieval
+                                  |
+                                  v
+                       Retrieved document context
+                                  |
+                                  v
+                         TinyLlama generation
+                                  |
+                                  v
+                    Answer + retrieved sources
+                                  |
+                                  v
+                          Streamlit interface
 ```
 
-## Technology Stack
+## Technology stack
 
-| Component | Implementation |
+| Component | Technology |
 |---|---|
+| Programming language | Python |
 | User interface | Streamlit |
-| Embedding model | `sentence-transformers/all-MiniLM-L6-v2` |
-| Vector store | FAISS |
-| Language model | `TinyLlama/TinyLlama-1.1B-Chat-v1.0` |
-| PDF extraction | PyPDFLoader / PyMuPDF |
-| DOCX extraction | `python-docx` |
-| Text splitting | `RecursiveCharacterTextSplitter` |
+| Embeddings | Sentence Transformers — `all-MiniLM-L6-v2` |
+| Vector search | FAISS |
+| Language model | TinyLlama 1.1B Chat |
+| Document processing | LangChain, PyMuPDF, PyPDFLoader, `python-docx` |
+| Text chunking | LangChain `RecursiveCharacterTextSplitter` |
 | Notebook environment | Google Colab |
-| Public tunnel | ngrok |
+| App tunneling | pyngrok / ngrok |
 
 ## Run the project
 
-### Google Colab (workflow provided by the notebook)
+The documented execution path is Google Colab.
 
-1. Open the project notebook (`RAG_retrieval.ipynb`) in Google Colab.
-2. Select a runtime. A GPU runtime is optional, but recommended for faster model inference.
-3. Run the dependency-installation cell.
-4. Mount Google Drive and update `root_directory` in Step 2 to the folder containing the course PDF files.
-5. Run the notebook cells in order to load and clean PDFs, split the documents, create embeddings, and build the FAISS index.
-6. Run the Streamlit launch cell.
-7. Provide an ngrok authentication token when prompted, or save it in Colab Secrets under `NGROK_AUTHTOKEN`.
-8. Open the public URL printed by the final cell.
+1. Open [`RAG_retrieval.ipynb`](RAG_retrieval.ipynb) in Google Colab.
+2. Select a runtime. A GPU is recommended for faster model inference.
+3. Run the notebook's dependency-installation cell.
+4. Mount Google Drive and set `root_directory` in Step 2 to the folder containing the source PDFs.
+5. Run the notebook cells in order to process the PDFs and build the FAISS index.
+6. Provide an ngrok authentication token when prompted, or store it in Colab Secrets as `NGROK_AUTHTOKEN`.
+7. Run the Streamlit launch cell and open the generated public URL.
 
-The ngrok URL is temporary and remains available only while the Colab runtime and Streamlit process are running. The first launch downloads the Hugging Face models and may take several minutes.
-
-### Dependencies
-
-The notebook installs the main dependencies with pinned versions. The installation cell is the current source of truth:
+Install the listed dependencies with:
 
 ```bash
-pip install \
-  "langchain==0.3.15" \
-  "langchain-community==0.3.15" \
-  "langchain-core<0.4" \
-  "langchain-huggingface==0.3.1" \
-  "langchain-text-splitters<0.4" \
-  "transformers==5.0.0" \
-  "sentence-transformers==5.2.2" \
-  "streamlit==1.54.0" \
-  "pymupdf==1.26.7" \
-  "python-docx==1.2.0" \
-  faiss-cpu pypdf pyngrok
+pip install -r requirements.txt
 ```
 
-> **Note:** The supplied workflow is Colab-oriented: it mounts Google Drive, writes `app.py` from a notebook cell, builds the FAISS index under `/content/my_faiss_index`, and launches Streamlit through ngrok. A standalone local setup has not yet been documented or verified.
+The first run downloads the Hugging Face models and may take several minutes. The ngrok URL is temporary and is available only while the Colab runtime and app process are running. Do not commit API tokens or other credentials to the repository.
 
-## Current limitations and follow-up checks
+## Implementation notes and limitations
 
-- The notebook indexes PDFs from Google Drive; the Streamlit app additionally accepts PDF, DOCX, and TXT uploads.
-- DOCX extraction currently reads paragraph text only; tables are not extracted.
-- Retrieval uses a hard-coded FAISS distance threshold (`1.0`). Its precision and recall should be evaluated on representative questions before changing it.
-- The app requests five nearest chunks directly, while the retriever is separately configured with `k=6`. Align these settings or remove the unused retriever configuration.
-- The embedding model in the app is not explicitly assigned the detected CUDA device, although the notebook's index builder detects CUDA.
-- FAISS loading enables dangerous deserialization. Only load index files created by a trusted source.
-- The notebook's optional chunk cache can become stale if the source PDFs or chunking settings change; caching is disabled by default.
-- No automated test suite or full end-to-end runtime test was included in the supplied materials.
+- The initial index is built from PDF files in Google Drive. The Streamlit interface also supports uploading PDF, DOCX, and TXT files after launch.
+- DOCX extraction currently reads paragraph text; content inside Word tables is not extracted.
+- OCR is not implemented, so scanned or image-only PDF pages may not produce searchable text.
+- Retrieval uses a fixed FAISS L2 distance threshold and a keyword-overlap filter. These are heuristic filters, not calibrated confidence scores, and should be evaluated on a representative question set.
+- Question history is stored in Streamlit session state and is not persistent.
+- The notebook generates `app.py` at runtime; the app source is not currently maintained as a separate repository file.
+- The Colab workflow has not been verified as a standalone local deployment. A fresh end-to-end run in Colab should be completed before describing the project as production-ready.
 
 ## License
 
-No license information was provided with the supplied files. Add a `LICENSE` file before publishing or reusing the project under an explicit open-source license.
+No license file is currently included in this repository.
