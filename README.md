@@ -107,23 +107,6 @@ pip install \
 
 > **Note:** The supplied workflow is Colab-oriented: it mounts Google Drive, writes `app.py` from a notebook cell, builds the FAISS index under `/content/my_faiss_index`, and launches Streamlit through ngrok. A standalone local setup has not yet been documented or verified.
 
-## Project files
-
-The supplied materials for this README update include the notebook and interface screenshots. Confirm the actual repository file tree before treating this section as a complete inventory of the GitHub repository.
-
-Suggested organization:
-
-```text
-.
-├── README.md
-├── RAG_retrieval.ipynb
-└── screenshots/
-    ├── 01-home-and-upload.png
-    ├── 02-answer-view.png
-    ├── 03-sources-view.png
-    └── 04-question-history.png
-```
-
 ## Current limitations and follow-up checks
 
 - The notebook indexes PDFs from Google Drive; the Streamlit app additionally accepts PDF, DOCX, and TXT uploads.
